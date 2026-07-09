@@ -37,11 +37,13 @@ function HomePage() {
 
     // Helper to get image URL with fallback
     const getImageUrl = (item) => {
+        // If item has a valid imageUrl, use it
         if (item.imageUrl && item.imageUrl !== 'https://placehold.co/300') {
             return item.imageUrl;
         }
-        // Fallback images by category/name
-        const fallbackImages = {
+
+        // Fallback by name (guaranteed working)
+        const fallbacks = {
             'Cheese Burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=200&fit=crop',
             'Chicken Burger': 'https://images.unsplash.com/photo-1553979459-d2229ba743bb?w=300&h=200&fit=crop',
             'Veggie Burger': 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?w=300&h=200&fit=crop',
@@ -50,16 +52,13 @@ function HomePage() {
             'Margherita Pizza': 'https://images.unsplash.com/photo-1574071318508-1cd2b5aec51a?w=300&h=200&fit=crop',
             'BBQ Chicken Pizza': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&h=200&fit=crop',
             'Veggie Pizza': 'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=300&h=200&fit=crop',
-            'Coke 500ml': 'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?w=300&h=200&fit=crop',
-            'Sprite 500ml': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300&h=200&fit=crop',
-            'Fresh Orange Juice': 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&h=200&fit=crop',
-            'Milkshake': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300&h=200&fit=crop',
-            'Chocolate Cake': 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&h=200&fit=crop',
-            'Ice Cream': 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=300&h=200&fit=crop',
-            'Caesar Salad': 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=300&h=200&fit=crop',
-            'Greek Salad': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=300&h=200&fit=crop'
+            'Coke': 'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?w=300&h=200&fit=crop',
+            'Sprite': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300&h=200&fit=crop',
+            'Orange Juice': 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&h=200&fit=crop',
+            'Milkshake': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300&h=200&fit=crop'
         };
-        return fallbackImages[item.name] || 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
+
+        return fallbacks[item.name] || 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
     };
 
     return (

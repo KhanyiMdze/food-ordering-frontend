@@ -85,10 +85,28 @@ function MenuPage() {
     };
 
     const getImageUrl = (item) => {
+        // If item has a valid imageUrl, use it
         if (item.imageUrl && item.imageUrl !== 'https://placehold.co/300') {
             return item.imageUrl;
         }
-        return 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
+
+        // Fallback by name (guaranteed working)
+        const fallbacks = {
+            'Cheese Burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=200&fit=crop',
+            'Chicken Burger': 'https://images.unsplash.com/photo-1553979459-d2229ba743bb?w=300&h=200&fit=crop',
+            'Veggie Burger': 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?w=300&h=200&fit=crop',
+            'Chicken Wrap': 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=300&h=200&fit=crop',
+            'Pepperoni Pizza': 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=300&h=200&fit=crop',
+            'Margherita Pizza': 'https://images.unsplash.com/photo-1574071318508-1cd2b5aec51a?w=300&h=200&fit=crop',
+            'BBQ Chicken Pizza': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&h=200&fit=crop',
+            'Veggie Pizza': 'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=300&h=200&fit=crop',
+            'Coke': 'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?w=300&h=200&fit=crop',
+            'Sprite': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300&h=200&fit=crop',
+            'Orange Juice': 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&h=200&fit=crop',
+            'Milkshake': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300&h=200&fit=crop'
+        };
+
+        return fallbacks[item.name] || 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
     };
 
     const getCategoryName = (id) => {
