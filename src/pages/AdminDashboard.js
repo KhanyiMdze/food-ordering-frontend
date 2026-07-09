@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, Button, Spinner } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaChartBar, FaUtensils, FaUsers, FaPlus, FaList } from 'react-icons/fa';
+import { FaChartBar, FaUtensils, FaUsers, FaList, FaPlus } from 'react-icons/fa';
+import { FaClipboardList } from 'react-icons/fa';  // for orders
 import api from '../services/api';
 
 function AdminDashboard() {
@@ -9,7 +10,8 @@ function AdminDashboard() {
     const [stats, setStats] = useState({
         categories: 0,
         menuItems: 0,
-        users: 0
+        users: 0,
+        orders: 0
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -31,20 +33,23 @@ function AdminDashboard() {
 
         const fetchStats = async () => {
             try {
-                const [categoriesRes, menuRes, usersRes] = await Promise.all([
+                const [categoriesRes, menuRes, usersRes, ordersRes] = await Promise.all([
                     api.get('/api/categories'),
                     api.get('/api/menu?page=0&size=1'),
-                    api.get('/api/admin/users')
+                    api.get('/api/admin/users'),
+                    api.get('/api/admin/orders')
                 ]);
 
                 const categories = categoriesRes.data?.data || [];
                 const menuItems = menuRes.data?.data?.totalElements || 0;
                 const users = usersRes.data?.data || [];
+                const orders = ordersRes.data?.data || [];
 
                 setStats({
                     categories: categories.length,
                     menuItems: menuItems,
-                    users: users.length
+                    users: users.length,
+                    orders: orders.length
                 });
                 setLoading(false);
             } catch (err) {
@@ -120,14 +125,14 @@ function AdminDashboard() {
                     <h1 className="display-5 fw-bold d-flex align-items-center gap-3">
                         <FaChartBar /> Admin Dashboard
                     </h1>
-                    <p className="lead mb-0">Manage your restaurant's categories, menu items, and users</p>
+                    <p className="lead mb-0">Manage your restaurant's categories, menu items, users, and orders</p>
                 </Container>
             </div>
 
             <Container className="pb-5">
                 {/* Stats Cards */}
                 <Row className="g-4 mb-5">
-                    <Col md={4}>
+                    <Col md={3}>
                         <Card className="text-center border-0 shadow-sm admin-card h-100">
                             <Card.Body className="py-4">
                                 <div className="display-4 text-primary mb-2">
@@ -136,12 +141,12 @@ function AdminDashboard() {
                                 <h2 className="fw-bold">{stats.categories}</h2>
                                 <p className="text-muted">Categories</p>
                                 <Button as={Link} to="/admin/categories" variant="outline-primary" size="sm" className="rounded-pill px-3">
-                                    Manage Categories
+                                    Manage
                                 </Button>
                             </Card.Body>
                         </Card>
                     </Col>
-                    <Col md={4}>
+                    <Col md={3}>
                         <Card className="text-center border-0 shadow-sm admin-card h-100">
                             <Card.Body className="py-4">
                                 <div className="display-4 text-success mb-2">
@@ -150,12 +155,12 @@ function AdminDashboard() {
                                 <h2 className="fw-bold">{stats.menuItems}</h2>
                                 <p className="text-muted">Menu Items</p>
                                 <Button as={Link} to="/admin/menu" variant="outline-success" size="sm" className="rounded-pill px-3">
-                                    Manage Menu
+                                    Manage
                                 </Button>
                             </Card.Body>
                         </Card>
                     </Col>
-                    <Col md={4}>
+                    <Col md={3}>
                         <Card className="text-center border-0 shadow-sm admin-card h-100">
                             <Card.Body className="py-4">
                                 <div className="display-4 text-warning mb-2">
@@ -164,7 +169,21 @@ function AdminDashboard() {
                                 <h2 className="fw-bold">{stats.users}</h2>
                                 <p className="text-muted">Registered Users</p>
                                 <Button as={Link} to="/admin/users" variant="outline-warning" size="sm" className="rounded-pill px-3">
-                                    Manage Users
+                                    Manage
+                                </Button>
+                            </Card.Body>
+                        </Card>
+                    </Col>
+                    <Col md={3}>
+                        <Card className="text-center border-0 shadow-sm admin-card h-100">
+                            <Card.Body className="py-4">
+                                <div className="display-4 text-info mb-2">
+                                    <FaClipboardList />
+                                </div>
+                                <h2 className="fw-bold">{stats.orders}</h2>
+                                <p className="text-muted">Total Orders</p>
+                                <Button as={Link} to="/admin/orders" variant="outline-info" size="sm" className="rounded-pill px-3">
+                                    Manage
                                 </Button>
                             </Card.Body>
                         </Card>
