@@ -57,3 +57,21 @@ main {
   background-color: #ff6b00;
   border-color: #ff6b00;
 }
+/* Admin Page Styles */
+.admin-card {
+  transition: transform 0.2s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Table Styles */
+.table th {
+  font-weight: 600;
+  color: #495057;
+}
+
+.table td {
+  vertical-align: middle;
+}
