@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Row, Col, Card, Button, Spinner } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
@@ -12,6 +12,7 @@ function AdminDashboard() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [sessionExpired, setSessionExpired] = useState(false);
 
     useEffect(() => {
         // Check if user is logged in and has ADMIN role
@@ -28,7 +29,6 @@ function AdminDashboard() {
             return;
         }
 
-        // Fetch all stats
         const fetchStats = async () => {
             try {
                 const [categoriesRes, menuRes, usersRes] = await Promise.all([
@@ -37,21 +37,47 @@ function AdminDashboard() {
                     api.get('/api/admin/users')
                 ]);
 
+                const categories = categoriesRes.data?.data || [];
+                const menuItems = menuRes.data?.data?.totalElements || 0;
+                const users = usersRes.data?.data || [];
+
                 setStats({
-                    categories: categoriesRes.data.data?.length || 0,
-                    menuItems: menuRes.data.data?.totalElements || 0,
-                    users: usersRes.data.data?.length || 0
+                    categories: categories.length,
+                    menuItems: menuItems,
+                    users: users.length
                 });
                 setLoading(false);
             } catch (err) {
                 console.error('Error fetching stats:', err);
-                setError('Failed to load dashboard statistics. Please try again.');
+                const status = err.response?.status;
+                const message = err.response?.data?.message || err.message;
+
+                if (status === 401) {
+                    // Token expired or invalid – show session expired message
+                    setSessionExpired(true);
+                    setError('Your session has expired. Please login again.');
+                } else if (status === 403) {
+                    setError('You do not have permission to access this page.');
+                } else if (status === 404) {
+                    setError('One of the required endpoints was not found. Please contact support.');
+                } else {
+                    setError(`Failed to load dashboard: ${message}`);
+                }
                 setLoading(false);
             }
         };
 
         fetchStats();
     }, [navigate]);
+
+    // Handle session expired – clear storage and redirect to login
+    const handleSessionExpired = () => {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userRoles');
+        navigate('/login');
+    };
 
     if (loading) {
         return (
@@ -62,13 +88,29 @@ function AdminDashboard() {
         );
     }
 
+    if (sessionExpired) {
+        return (
+            <Container className="py-5 text-center">
+                <Alert variant="danger" className="mb-4">
+                    <h4>⏰ Session Expired</h4>
+                    <p>{error}</p>
+                    <Button variant="primary" onClick={handleSessionExpired} className="rounded-pill px-4">
+                        Go to Login
+                    </Button>
+                </Alert>
+            </Container>
+        );
+    }
+
     if (error) {
         return (
             <Container className="py-5 text-center">
-                <p className="text-danger">{error}</p>
-                <Button variant="primary" onClick={() => window.location.reload()}>
-                    Retry
-                </Button>
+                <Alert variant="warning">
+                    <p>{error}</p>
+                    <Button variant="outline-primary" onClick={() => window.location.reload()} className="rounded-pill px-4">
+                        Retry
+                    </Button>
+                </Alert>
             </Container>
         );
     }
@@ -78,7 +120,6 @@ function AdminDashboard() {
             <h1 className="fw-bold mb-4">Admin Dashboard</h1>
             <p className="text-muted mb-4">Manage your restaurant's categories, menu items, and users</p>
 
-            {/* Stats Cards */}
             <Row className="g-4 mb-5">
                 <Col md={4}>
                     <Card className="text-center border-0 shadow-sm admin-card">
@@ -118,7 +159,6 @@ function AdminDashboard() {
                 </Col>
             </Row>
 
-            {/* Quick Actions */}
             <h3 className="fw-bold mb-3">Quick Actions</h3>
             <Row className="g-3">
                 <Col md={3}>
