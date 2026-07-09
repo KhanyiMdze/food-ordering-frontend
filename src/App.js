@@ -47,6 +47,7 @@ function App() {
                             <Route path="/admin" element={<AdminDashboard />} />
                             <Route path="/admin/categories" element={<AdminCategories />} />
                             <Route path="/admin/menu" element={<AdminMenu />} />
+                            <Route path="/admin/users" element={<AdminUsers />} />
 
                             {/* 404 - Catch all */}
                             <Route path="*" element={<NotFoundPage />} />
