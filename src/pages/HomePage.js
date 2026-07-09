@@ -10,16 +10,13 @@ function HomePage() {
     const { addToCart } = useCart();
 
     useEffect(() => {
-        // Fetch categories
         api.get('/api/categories')
             .then(res => setCategories(res.data.data || []))
             .catch(err => console.error('Error fetching categories:', err));
 
-        // Fetch featured items (first 4 menu items)
         api.get('/api/menu?page=0&size=4')
             .then(res => {
                 const content = res.data.data?.content || [];
-                console.log('📦 Featured Items with images:', content);
                 setFeaturedItems(content);
             })
             .catch(err => console.error('Error fetching menu:', err));
@@ -35,36 +32,27 @@ function HomePage() {
         alert(`${item.name} added to cart!`);
     };
 
-    // Helper to get image URL with fallback
+    // Category images (real food photos)
+    const categoryImages = {
+        'Fast Food': 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&h=300&fit=crop',
+        'Pizza': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=300&fit=crop',
+        'Drinks': 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400&h=300&fit=crop',
+        'Desserts': 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&h=300&fit=crop',
+        'Salads': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=300&fit=crop'
+    };
+
+    // Menu item image fallback
     const getImageUrl = (item) => {
-        // If item has a valid imageUrl, use it
         if (item.imageUrl && item.imageUrl !== 'https://placehold.co/300') {
             return item.imageUrl;
         }
-
-        // Fallback by name (guaranteed working)
-        const fallbacks = {
-            'Cheese Burger': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=200&fit=crop',
-            'Chicken Burger': 'https://images.unsplash.com/photo-1553979459-d2229ba743bb?w=300&h=200&fit=crop',
-            'Veggie Burger': 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?w=300&h=200&fit=crop',
-            'Chicken Wrap': 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=300&h=200&fit=crop',
-            'Pepperoni Pizza': 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=300&h=200&fit=crop',
-            'Margherita Pizza': 'https://images.unsplash.com/photo-1574071318508-1cd2b5aec51a?w=300&h=200&fit=crop',
-            'BBQ Chicken Pizza': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&h=200&fit=crop',
-            'Veggie Pizza': 'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=300&h=200&fit=crop',
-            'Coke': 'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?w=300&h=200&fit=crop',
-            'Sprite': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300&h=200&fit=crop',
-            'Orange Juice': 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&h=200&fit=crop',
-            'Milkshake': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300&h=200&fit=crop'
-        };
-
-        return fallbacks[item.name] || 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
+        return `https://via.placeholder.com/300x200/ff6b00/white?text=${item.name}`;
     };
 
     return (
         <>
             {/* Hero Section */}
-            <div className="bg-primary text-white py-5" style={{ background: 'linear-gradient(135deg, #ff6b00, #ff8c00)' }}>
+            <div className="py-5 text-white" style={{ background: 'linear-gradient(135deg, #ff6b00, #ff8c00)' }}>
                 <Container className="py-5 text-center">
                     <h1 className="display-2 fw-bold">🍔 Craving Something?</h1>
                     <p className="lead fs-3">Order your favorite food and get it delivered fast!</p>
@@ -75,34 +63,54 @@ function HomePage() {
             </div>
 
             <Container className="py-5">
-                {/* Categories */}
+                {/* Categories with Real Images */}
                 <h2 className="mb-4 fw-bold">Explore Categories</h2>
-                <Row className="mb-5">
-                    {categories.map(category => (
-                        <Col key={category.id} md={2} sm={4} xs={6} className="mb-3">
-                            <Card className="text-center h-100 border-0 shadow-sm category-card">
-                                <Card.Body className="d-flex flex-column align-items-center justify-content-center">
-                                    <div className="display-4 mb-2">
-                                        {category.name === 'Fast Food' && '🍔'}
-                                        {category.name === 'Pizza' && '🍕'}
-                                        {category.name === 'Drinks' && '🥤'}
-                                        {category.name === 'Desserts' && '🍰'}
-                                        {category.name === 'Salads' && '🥗'}
+                <Row className="mb-5 g-4">
+                    {categories.map(category => {
+                        const imageUrl = categoryImages[category.name] || 'https://via.placeholder.com/400x300/ff6b00/white?text=' + category.name;
+                        return (
+                            <Col key={category.id} md={2} sm={4} xs={6}>
+                                <Card
+                                    className="text-center h-100 border-0 shadow-sm category-card overflow-hidden"
+                                    style={{ cursor: 'pointer' }}
+                                    as={Link}
+                                    to={`/menu?category=${category.id}`}
+                                >
+                                    <div style={{ position: 'relative', height: '120px', overflow: 'hidden' }}>
+                                        <Card.Img
+                                            src={imageUrl}
+                                            alt={category.name}
+                                            style={{
+                                                height: '100%',
+                                                width: '100%',
+                                                objectFit: 'cover',
+                                                transition: 'transform 0.3s ease'
+                                            }}
+                                            className="hover-scale"
+                                            onError={(e) => {
+                                                e.target.src = `https://via.placeholder.com/400x300/ff6b00/white?text=${category.name}`;
+                                            }}
+                                        />
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                bottom: 0,
+                                                left: 0,
+                                                right: 0,
+                                                padding: '8px',
+                                                background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
+                                                color: 'white',
+                                                fontWeight: 'bold',
+                                                fontSize: '14px'
+                                            }}
+                                        >
+                                            {category.name}
+                                        </div>
                                     </div>
-                                    <Card.Title className="fs-6">{category.name}</Card.Title>
-                                    <Button
-                                        as={Link}
-                                        to={`/menu?category=${category.id}`}
-                                        variant="outline-primary"
-                                        size="sm"
-                                        className="mt-2 rounded-pill"
-                                    >
-                                        View
-                                    </Button>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                    ))}
+                                </Card>
+                            </Col>
+                        );
+                    })}
                 </Row>
 
                 {/* Featured Items */}
@@ -116,7 +124,6 @@ function HomePage() {
                                     src={getImageUrl(item)}
                                     style={{ height: '200px', objectFit: 'cover' }}
                                     onError={(e) => {
-                                        // If image fails to load, use fallback
                                         e.target.src = 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
                                     }}
                                 />

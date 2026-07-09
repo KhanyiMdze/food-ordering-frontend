@@ -75,3 +75,40 @@ main {
 .table td {
   vertical-align: middle;
 }
+
+/* Category Card Hover */
+.category-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+.category-card .hover-scale:hover {
+  transform: scale(1.05);
+}
+
+/* Navbar Profile Button */
+.profile-btn {
+  transition: all 0.2s ease;
+}
+
+.profile-btn:hover {
+  background-color: #f0f0f0 !important;
+}
+
+/* Offcanvas Drawer Styles */
+.offcanvas-body .btn-outline-secondary {
+  border: none;
+  justify-content: flex-start;
+  transition: background-color 0.2s ease;
+}
+
+.offcanvas-body .btn-outline-secondary:hover {
+  background-color: #f0f0f0;
+  border-color: transparent;
+}
