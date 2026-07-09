@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import api from '../services/api';
 import { useCart } from '../context/CartContext';
+import { GiHamburger } from 'react-icons/gi';
 
 function HomePage() {
     const [categories, setCategories] = useState([]);
@@ -10,17 +10,29 @@ function HomePage() {
     const { addToCart } = useCart();
 
     useEffect(() => {
-        api.get('/api/categories')
-            .then(res => setCategories(res.data.data || []))
-            .catch(err => console.error('Error fetching categories:', err));
-
-        api.get('/api/menu?page=0&size=4')
-            .then(res => {
-                const content = res.data.data?.content || [];
-                setFeaturedItems(content);
-            })
-            .catch(err => console.error('Error fetching menu:', err));
+        fetchCategories();
+        fetchFeaturedItems();
     }, []);
+
+    const fetchCategories = async () => {
+        try {
+            const response = await fetch('http://localhost:8085/api/categories');
+            const data = await response.json();
+            setCategories(data.data || []);
+        } catch (error) {
+            console.error('Error fetching categories:', error);
+        }
+    };
+
+    const fetchFeaturedItems = async () => {
+        try {
+            const response = await fetch('http://localhost:8085/api/menu?page=0&size=4');
+            const data = await response.json();
+            setFeaturedItems(data.data?.content || []);
+        } catch (error) {
+            console.error('Error fetching menu:', error);
+        }
+    };
 
     const handleAddToCart = (item) => {
         addToCart({
@@ -32,7 +44,6 @@ function HomePage() {
         alert(`${item.name} added to cart!`);
     };
 
-    // Category images (real food photos)
     const categoryImages = {
         'Fast Food': 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&h=300&fit=crop',
         'Pizza': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=300&fit=crop',
@@ -41,7 +52,6 @@ function HomePage() {
         'Salads': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=300&fit=crop'
     };
 
-    // Menu item image fallback
     const getImageUrl = (item) => {
         if (item.imageUrl && item.imageUrl !== 'https://placehold.co/300') {
             return item.imageUrl;
@@ -52,9 +62,23 @@ function HomePage() {
     return (
         <>
             {/* Hero Section */}
-            <div className="py-5 text-white" style={{ background: 'linear-gradient(135deg, #ff6b00, #ff8c00)' }}>
-                <Container className="py-5 text-center">
-                    <h1 className="display-2 fw-bold">🍔 Craving Something?</h1>
+            <div
+                className="py-5 text-white position-relative"
+                style={{
+                    backgroundImage: 'url(https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=1600&h=500&fit=crop)',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    minHeight: '350px'
+                }}
+            >
+                <div
+                    className="position-absolute top-0 start-0 w-100 h-100"
+                    style={{ background: 'rgba(0,0,0,0.55)' }}
+                ></div>
+                <Container className="position-relative py-5 text-center">
+                    <h1 className="display-2 fw-bold d-flex align-items-center justify-content-center gap-3">
+                        <GiHamburger size={56} /> Craving Something?
+                    </h1>
                     <p className="lead fs-3">Order your favorite food and get it delivered fast!</p>
                     <Button as={Link} to="/menu" variant="light" size="lg" className="mt-3 rounded-pill px-5">
                         Browse Menu
@@ -63,7 +87,7 @@ function HomePage() {
             </div>
 
             <Container className="py-5">
-                {/* Categories with Real Images */}
+                {/* Categories */}
                 <h2 className="mb-4 fw-bold">Explore Categories</h2>
                 <Row className="mb-5 g-4">
                     {categories.map(category => {

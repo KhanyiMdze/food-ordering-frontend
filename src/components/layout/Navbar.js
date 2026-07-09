@@ -5,8 +5,9 @@ import { useCart } from '../../context/CartContext';
 import {
     FiHome, FiMenu, FiShoppingCart, FiUser, FiLogOut,
     FiSettings, FiSun, FiMoon, FiGlobe, FiHelpCircle,
-    FiClipboard, FiPackage, FiGrid
+    FiPackage, FiGrid
 } from 'react-icons/fi';
+import { GiHamburger } from 'react-icons/gi';
 
 function AppNavbar() {
     const navigate = useNavigate();
@@ -38,9 +39,10 @@ function AppNavbar() {
         <>
             <Navbar bg="white" expand="lg" className="shadow-sm py-3" sticky="top">
                 <Container>
-                    {/* Brand */}
-                    <Navbar.Brand as={Link} to="/" className="fw-bold fs-3 text-primary">
-                        🍔 FoodOrder
+                    {/* Brand with icon */}
+                    <Navbar.Brand as={Link} to="/" className="fw-bold fs-3 text-primary d-flex align-items-center gap-2">
+                        <GiHamburger size={32} className="text-primary" />
+                        FoodOrder
                     </Navbar.Brand>
 
                     <Navbar.Toggle aria-controls="basic-navbar-nav" />
@@ -106,7 +108,7 @@ function AppNavbar() {
                 </Container>
             </Navbar>
 
-            {/* Offcanvas Drawer */}
+            {/* Offcanvas Drawer (unchanged) */}
             <Offcanvas show={showDrawer} onHide={() => setShowDrawer(false)} placement="end">
                 <Offcanvas.Header closeButton>
                     <Offcanvas.Title>
@@ -118,7 +120,6 @@ function AppNavbar() {
                 </Offcanvas.Header>
                 <Offcanvas.Body>
                     <div className="d-flex flex-column gap-2">
-                        {/* Profile */}
                         <Button
                             as={Link}
                             to="/profile"
@@ -128,8 +129,6 @@ function AppNavbar() {
                         >
                             <FiUser size={20} /> My Profile
                         </Button>
-
-                        {/* Orders */}
                         <Button
                             as={Link}
                             to="/orders"
@@ -139,8 +138,6 @@ function AppNavbar() {
                         >
                             <FiPackage size={20} /> My Orders
                         </Button>
-
-                        {/* Admin Panel (only for admins) */}
                         {isAdmin && (
                             <Button
                                 as={Link}
@@ -152,12 +149,8 @@ function AppNavbar() {
                                 <FiGrid size={20} /> Admin Panel
                             </Button>
                         )}
-
                         <hr />
-
-                        {/* Settings */}
                         <div className="fw-bold text-muted mb-2">Settings</div>
-
                         <Button
                             variant="outline-secondary"
                             className="d-flex align-items-center gap-3 py-2"
@@ -166,24 +159,19 @@ function AppNavbar() {
                             {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
                             {isDarkMode ? 'Light Mode' : 'Dark Mode'}
                         </Button>
-
                         <Button
                             variant="outline-secondary"
                             className="d-flex align-items-center gap-3 py-2"
                         >
                             <FiGlobe size={20} /> Language
                         </Button>
-
                         <Button
                             variant="outline-secondary"
                             className="d-flex align-items-center gap-3 py-2"
                         >
                             <FiHelpCircle size={20} /> Help & Support
                         </Button>
-
                         <hr />
-
-                        {/* Logout */}
                         <Button
                             variant="danger"
                             className="d-flex align-items-center gap-3 py-2"
