@@ -12,6 +12,7 @@ function AppNavbar() {
         localStorage.removeItem('userName');
         localStorage.removeItem('userRoles');
         navigate('/');
+        window.location.reload();
     };
 
     return (
