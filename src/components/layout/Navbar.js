@@ -18,8 +18,6 @@ function AppNavbar() {
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('userName');
         localStorage.removeItem('userRoles');
-        // You can also clear the cart if you want to reset it
-        // localStorage.removeItem('cartItems');
         navigate('/');
         window.location.reload();
     };
@@ -47,6 +45,13 @@ function AppNavbar() {
                                 </Badge>
                             )}
                         </Nav.Link>
+
+                        {/* ✅ Orders Link – visible to logged-in users */}
+                        {isLoggedIn && (
+                            <Nav.Link as={Link} to="/orders" className="fw-medium">
+                                📦 Orders
+                            </Nav.Link>
+                        )}
 
                         {/* Admin Dashboard Link (only visible to ADMIN users) */}
                         {isLoggedIn && isAdmin && (

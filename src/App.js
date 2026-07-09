@@ -27,6 +27,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminCategories from './pages/AdminCategories';
 import AdminMenu from './pages/AdminMenu';
 import CheckoutPage from "./pages/CheckoutPage";
+import OrdersPage from "./pages/OrdersPage";
+import AdminOrders from "./pages/AdminOrders";
 
 function App() {
     return (
@@ -45,6 +47,8 @@ function App() {
                             <Route path="/about" element={<AboutPage />} />
                             <Route path="/contact" element={<ContactPage />} />
                             <Route path="/checkout" element={<CheckoutPage />} />
+                            <Route path="/orders" element={<OrdersPage />} />
+                            <Route path="/admin/orders" element={<AdminOrders />} />
 
                             {/* Admin Routes */}
                             <Route path="/admin" element={<AdminDashboard />} />

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import api from '../services/api';   // ✅ Add this import
 
 function CheckoutPage() {
     const navigate = useNavigate();
@@ -10,13 +11,14 @@ function CheckoutPage() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
 
-    // Form state
+    // Form state – added 'address'
     const [formData, setFormData] = useState({
         cardNumber: '',
         expiry: '',
         cvv: '',
         cardholderName: '',
-        email: ''
+        email: '',
+        address: ''   // ✅ Add delivery address field
     });
 
     // Check if cart is empty
@@ -36,19 +38,45 @@ function CheckoutPage() {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
-        // Simulate payment processing (wait 2 seconds)
-        setTimeout(() => {
-            // Always succeed for demo
-            setSuccess(true);
+        try {
+            // Prepare the order payload
+            const orderPayload = {
+                deliveryAddress: formData.address,
+                paymentMethod: 'Card',
+                items: cartItems.map(item => ({
+                    menuId: item.id,
+                    quantity: item.quantity,
+                    price: item.price
+                }))
+            };
+
+            // Call the backend API to place the order
+            const response = await api.post('/api/orders', orderPayload);
+
+            // Check if the order was successful
+            if (response.data?.statusCode === 200) {
+                setSuccess(true);
+                clearCart();  // Clear the cart after successful order
+
+                // Navigate to orders page after 3 seconds
+                setTimeout(() => {
+                    navigate('/orders');
+                }, 3000);
+            } else {
+                setError(response.data?.message || 'Failed to place order. Please try again.');
+            }
+        } catch (err) {
+            console.error('Order error:', err);
+            const message = err.response?.data?.message || err.message || 'An error occurred. Please try again.';
+            setError(message);
+        } finally {
             setLoading(false);
-            // Clear cart after successful order
-            clearCart();
-        }, 2000);
+        }
     };
 
     const deliveryFee = getTotalPrice() > 50 ? 0 : 15;
@@ -60,8 +88,8 @@ function CheckoutPage() {
                 <div className="display-1 text-success mb-4">✅</div>
                 <h2 className="fw-bold mb-3">Order Placed Successfully!</h2>
                 <p className="text-muted mb-4">Thank you for your order. We'll start preparing it right away.</p>
-                <Button onClick={() => navigate('/')} variant="primary" className="rounded-pill px-4">
-                    Back to Home
+                <Button onClick={() => navigate('/orders')} variant="primary" className="rounded-pill px-4">
+                    View My Orders
                 </Button>
             </Container>
         );
@@ -74,9 +102,23 @@ function CheckoutPage() {
                 <Col md={7}>
                     <Card className="border-0 shadow-sm">
                         <Card.Body className="p-4">
-                            <h5 className="fw-bold mb-3">Payment Details</h5>
+                            <h5 className="fw-bold mb-3">Delivery Details</h5>
                             {error && <Alert variant="danger">{error}</Alert>}
                             <Form onSubmit={handleSubmit}>
+                                {/* ✅ Delivery Address Field */}
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Delivery Address *</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        name="address"
+                                        value={formData.address}
+                                        onChange={handleChange}
+                                        placeholder="123 Main St, City, 1234"
+                                        required
+                                    />
+                                </Form.Group>
+
+                                <h5 className="fw-bold mt-4 mb-3">Payment Details</h5>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Cardholder Name</Form.Label>
                                     <Form.Control
