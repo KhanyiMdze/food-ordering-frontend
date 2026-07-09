@@ -1,12 +1,259 @@
-import React from 'react';
-import { Container } from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
+import { Container, Row, Col, Card, Button, Form, Spinner, Pagination } from 'react-bootstrap';
+import { useSearchParams } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import api from '../services/api';
 
 function MenuPage() {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { addToCart } = useCart();
+
+    const [menuItems, setMenuItems] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [pagination, setPagination] = useState({
+        totalElements: 0,
+        totalPages: 0,
+        number: 0,
+        size: 6,
+        first: true,
+        last: false
+    });
+
+    const [filters, setFilters] = useState({
+        categoryId: searchParams.get('category') || '',
+        search: '',
+        page: 0,
+        size: 6,
+        sort: 'name,asc'
+    });
+
+    useEffect(() => {
+        fetchCategories();
+        fetchMenuItems();
+    }, [filters]);
+
+    const fetchCategories = () => {
+        api.get('/api/categories')
+            .then(res => setCategories(res.data.data || []))
+            .catch(err => console.error('Error fetching categories:', err));
+    };
+
+    const fetchMenuItems = () => {
+        setLoading(true);
+        const params = new URLSearchParams();
+        if (filters.categoryId) params.append('categoryId', filters.categoryId);
+        if (filters.search) params.append('search', filters.search);
+        params.append('page', filters.page);
+        params.append('size', filters.size);
+        if (filters.sort) params.append('sort', filters.sort);
+
+        api.get(`/api/menu?${params.toString()}`)
+            .then(res => {
+                const data = res.data.data;
+                setMenuItems(data.content || []);
+                setPagination({
+                    totalElements: data.totalElements || 0,
+                    totalPages: data.totalPages || 0,
+                    number: data.number || 0,
+                    size: data.size || 6,
+                    first: data.first || true,
+                    last: data.last || false
+                });
+                setLoading(false);
+            })
+            .catch(err => {
+                setError('Failed to load menu items');
+                setLoading(false);
+            });
+    };
+
+    const handleAddToCart = (item) => {
+        addToCart({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            imageUrl: item.imageUrl
+        });
+        alert(`${item.name} added to cart!`);
+    };
+
+    const handlePageChange = (page) => {
+        setFilters({ ...filters, page });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const getImageUrl = (item) => {
+        if (item.imageUrl && item.imageUrl !== 'https://placehold.co/300') {
+            return item.imageUrl;
+        }
+        return 'https://via.placeholder.com/300x200/ff6b00/white?text=' + item.name;
+    };
+
+    const getCategoryName = (id) => {
+        const cat = categories.find(c => c.id === id);
+        return cat ? cat.name : 'Unknown';
+    };
+
+    if (loading) {
+        return (
+            <Container className="py-5 text-center">
+                <Spinner animation="border" variant="primary" />
+                <p className="mt-3">Loading delicious menu items...</p>
+            </Container>
+        );
+    }
+
+    if (error) {
+        return (
+            <Container className="py-5 text-center">
+                <p className="text-danger">{error}</p>
+                <Button onClick={fetchMenuItems}>Try Again</Button>
+            </Container>
+        );
+    }
+
     return (
         <Container className="py-5">
-            <h1 className="fw-bold">Our Menu</h1>
-            <p className="text-muted">Browse all our delicious food items</p>
-            {/* Full menu implementation coming soon */}
+            <h1 className="fw-bold mb-4">Our Menu</h1>
+            <p className="text-muted mb-4">Browse all our delicious food items</p>
+
+            {/* Filters */}
+            <Row className="mb-4">
+                <Col md={4}>
+                    <Form.Select
+                        value={filters.categoryId}
+                        onChange={(e) => setFilters({ ...filters, categoryId: e.target.value, page: 0 })}
+                    >
+                        <option value="">All Categories</option>
+                        {categories.map(cat => (
+                            <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                    </Form.Select>
+                </Col>
+                <Col md={5}>
+                    <Form.Control
+                        type="text"
+                        placeholder="Search menu items..."
+                        value={filters.search}
+                        onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 0 })}
+                    />
+                </Col>
+                <Col md={3}>
+                    <Form.Select
+                        value={filters.sort}
+                        onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
+                    >
+                        <option value="name,asc">Name (A-Z)</option>
+                        <option value="name,desc">Name (Z-A)</option>
+                        <option value="price,asc">Price (Low-High)</option>
+                        <option value="price,desc">Price (High-Low)</option>
+                    </Form.Select>
+                </Col>
+            </Row>
+
+            {/* Results Count */}
+            <p className="text-muted mb-4">
+                Showing {menuItems.length} of {pagination.totalElements} items
+            </p>
+
+            {/* Menu Items Grid */}
+            {menuItems.length === 0 ? (
+                <div className="text-center py-5">
+                    <h4>No items found</h4>
+                    <p className="text-muted">Try adjusting your filters or search terms.</p>
+                </div>
+            ) : (
+                <Row>
+                    {menuItems.map(item => (
+                        <Col key={item.id} md={4} sm={6} className="mb-4">
+                            <Card className="h-100 border-0 shadow-sm">
+                                <Card.Img
+                                    variant="top"
+                                    src={getImageUrl(item)}
+                                    style={{ height: '220px', objectFit: 'cover' }}
+                                    onError={(e) => {
+                                        e.target.src = 'https://via.placeholder.com/300x220/ff6b00/white?text=' + item.name;
+                                    }}
+                                />
+                                <Card.Body>
+                                    <div className="mb-1">
+                                        <span className="badge bg-primary">{getCategoryName(item.categoryId)}</span>
+                                    </div>
+                                    <Card.Title className="fw-bold">{item.name}</Card.Title>
+                                    <Card.Text className="text-muted small">
+                                        {item.description || ''}
+                                    </Card.Text>
+                                    <div className="d-flex justify-content-between align-items-center">
+                                        <span className="fw-bold fs-5 text-primary">R{item.price}</span>
+                                        <Button
+                                            variant="primary"
+                                            size="sm"
+                                            className="rounded-pill px-3"
+                                            onClick={() => handleAddToCart(item)}
+                                        >
+                                            Add to Cart
+                                        </Button>
+                                    </div>
+                                </Card.Body>
+                            </Card>
+                        </Col>
+                    ))}
+                </Row>
+            )}
+
+            {/* Pagination */}
+            {pagination.totalPages > 1 && (
+                <div className="d-flex justify-content-center mt-4">
+                    <Pagination>
+                        <Pagination.First
+                            disabled={pagination.first}
+                            onClick={() => handlePageChange(0)}
+                        />
+                        <Pagination.Prev
+                            disabled={pagination.first}
+                            onClick={() => handlePageChange(pagination.number - 1)}
+                        />
+                        {[...Array(Math.min(pagination.totalPages, 7))].map((_, i) => {
+                            let pageNum = i;
+                            if (pagination.totalPages > 7) {
+                                if (pagination.number > 3) {
+                                    pageNum = pagination.number - 3 + i;
+                                }
+                                if (pageNum >= pagination.totalPages) {
+                                    pageNum = pagination.totalPages - 1;
+                                }
+                            }
+                            return (
+                                <Pagination.Item
+                                    key={pageNum}
+                                    active={pageNum === pagination.number}
+                                    onClick={() => handlePageChange(pageNum)}
+                                >
+                                    {pageNum + 1}
+                                </Pagination.Item>
+                            );
+                        })}
+                        <Pagination.Next
+                            disabled={pagination.last}
+                            onClick={() => handlePageChange(pagination.number + 1)}
+                        />
+                        <Pagination.Last
+                            disabled={pagination.last}
+                            onClick={() => handlePageChange(pagination.totalPages - 1)}
+                        />
+                    </Pagination>
+                </div>
+            )}
+
+            {/* Items count summary */}
+            <div className="text-center text-muted mt-3">
+                <small>
+                    Page {pagination.number + 1} of {pagination.totalPages} |
+                    {pagination.totalElements} items total
+                </small>
+            </div>
         </Container>
     );
 }
