@@ -35,6 +35,8 @@ import AdminMenu from './pages/AdminMenu';
 import AdminUsers from './pages/AdminUsers';
 import AdminOrders from './pages/AdminOrders';
 import {FaHeart} from "react-icons/fa";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 function App() {
     return (
@@ -57,6 +59,8 @@ function App() {
                                 <Route path="/checkout" element={<CheckoutPage />} />
                                 <Route path="/language" element={<LanguagePage />} />
                                 <Route path="/support" element={<SupportPage />} />
+                                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                                <Route path="/reset-password" element={<ResetPasswordPage />} />
 
                                 {/* Admin Routes */}
                                 <Route path="/admin" element={<AdminDashboard />} />

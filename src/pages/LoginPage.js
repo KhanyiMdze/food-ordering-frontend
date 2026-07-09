@@ -170,14 +170,9 @@ function LoginPage() {
                                         {loading ? 'Signing in...' : 'Sign In'}
                                     </Button>
                                     <div className="text-center mt-2">
-                                        <Button
-                                            variant="link"
-                                            className="p-0 text-muted"
-                                            onClick={() => setShowForgotModal(true)}
-                                            style={{ fontSize: '0.9rem', textDecoration: 'none' }}
-                                        >
+                                        <Link to="/forgot-password" className="text-muted" style={{ fontSize: '0.9rem', textDecoration: 'none' }}>
                                             Forgot Password?
-                                        </Button>
+                                        </Link>
                                     </div>
                                 </Form>
                                 <div className="text-center mt-3">
