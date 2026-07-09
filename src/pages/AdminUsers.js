@@ -11,7 +11,6 @@ function AdminUsers() {
     const [updating, setUpdating] = useState(false);
 
     useEffect(() => {
-        // Check if user is ADMIN
         const userRoles = JSON.parse(localStorage.getItem('userRoles') || '[]');
         if (!userRoles.includes('ADMIN')) {
             navigate('/');
@@ -28,54 +27,61 @@ function AdminUsers() {
                 setLoading(false);
             })
             .catch(err => {
+                console.error('❌ Error fetching users:', err);
                 setError('Failed to load users');
                 setLoading(false);
             });
     };
 
-    const toggleActive = (userId, currentActive) => {
+    const toggleActive = async (userId, currentActive) => {
         if (!window.confirm(`Are you sure you want to ${currentActive ? 'deactivate' : 'activate'} this user?`)) return;
         setUpdating(true);
-        api.patch(`/api/admin/users/${userId}/toggle-active`)
-            .then(res => {
-                const updatedUser = res.data.data;
-                setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
-                setUpdating(false);
-            })
-            .catch(err => {
-                alert('Failed to update user status');
-                setUpdating(false);
-            });
+        try {
+            const response = await api.patch(`/api/admin/users/${userId}/toggle-active`);
+            const updatedUser = response.data.data;
+            setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
+            console.log('✅ User status updated:', updatedUser);
+        } catch (err) {
+            console.error('❌ Error toggling active status:', err);
+            console.error('❌ Response:', err.response);
+            alert(`Failed to update user status: ${err.response?.data?.message || err.message}`);
+        } finally {
+            setUpdating(false);
+        }
     };
 
-    const promoteToAdmin = (userId) => {
+    const promoteToAdmin = async (userId) => {
         if (!window.confirm('Promote this user to ADMIN?')) return;
         setUpdating(true);
-        api.patch(`/api/admin/users/${userId}/promote`)
-            .then(res => {
-                const updatedUser = res.data.data;
-                setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
-                setUpdating(false);
-            })
-            .catch(err => {
-                alert('Failed to promote user');
-                setUpdating(false);
-            });
+        try {
+            const response = await api.patch(`/api/admin/users/${userId}/promote`);
+            const updatedUser = response.data.data;
+            setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
+            console.log('✅ User promoted:', updatedUser);
+        } catch (err) {
+            console.error('❌ Error promoting user:', err);
+            console.error('❌ Response:', err.response);
+            alert(`Failed to promote user: ${err.response?.data?.message || err.message}`);
+        } finally {
+            setUpdating(false);
+        }
     };
 
-    const demoteFromAdmin = (userId) => {
+    const demoteFromAdmin = async (userId) => {
         if (!window.confirm('Demote this user from ADMIN?')) return;
         setUpdating(true);
-        api.patch(`/api/admin/users/${userId}/demote`)
-            .then(res => {
-                const updatedUser = res.data.data;
-                setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
-                setUpdating(false);
-            })
-            .catch(err => {
-                alert('Failed to demote user');
-                setUpdating(false);
-            });
+        try {
+            const response = await api.patch(`/api/admin/users/${userId}/demote`);
+            const updatedUser = response.data.data;
+            setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
+            console.log('✅ User demoted:', updatedUser);
+        } catch (err) {
+            console.error('❌ Error demoting user:', err);
+            console.error('❌ Response:', err.response);
+            alert(`Failed to demote user: ${err.response?.data?.message || err.message}`);
+        } finally {
+            setUpdating(false);
+        }
     };
 
     if (loading) {
@@ -108,10 +114,8 @@ function AdminUsers() {
                             <th>ID</th>
                             <th>Name</th>
                             <th>Email</th>
-                            <th>Phone</th>
                             <th>Roles</th>
                             <th>Status</th>
-                            <th>Registered</th>
                             <th>Actions</th>
                         </tr>
                         </thead>
@@ -121,7 +125,6 @@ function AdminUsers() {
                                 <td>{user.id}</td>
                                 <td>{user.name}</td>
                                 <td>{user.email}</td>
-                                <td>{user.phoneNumber || '-'}</td>
                                 <td>
                                     {user.roles.map(role => (
                                         <Badge key={role} bg={role === 'ADMIN' ? 'danger' : 'secondary'} className="me-1">
@@ -134,7 +137,6 @@ function AdminUsers() {
                                         {user.active ? 'Active' : 'Inactive'}
                                     </Badge>
                                 </td>
-                                <td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}</td>
                                 <td>
                                     <Button
                                         size="sm"

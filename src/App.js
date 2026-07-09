@@ -20,7 +20,7 @@ import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
-import NotFoundPage from './pages/NotFoundPage';  // ✅ NEW
+import NotFoundPage from './pages/NotFoundPage';
 
 // Admin Pages
 import AdminDashboard from './pages/AdminDashboard';
