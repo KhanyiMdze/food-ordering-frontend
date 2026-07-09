@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from 'react-bootstrap';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { FaKey, FaCheckCircle, FaArrowLeft } from 'react-icons/fa';
+import { FaKey } from 'react-icons/fa';
 import api from '../services/api';
 
 function ResetPasswordPage() {
@@ -10,7 +10,7 @@ function ResetPasswordPage() {
     const token = searchParams.get('token');
     const email = searchParams.get('email') || '';
 
-    const [step, setStep] = useState(1); // 1 = OTP, 2 = new password
+    const [step, setStep] = useState(1);
     const [otp, setOtp] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -20,6 +20,8 @@ function ResetPasswordPage() {
     const [resetToken, setResetToken] = useState('');
 
     useEffect(() => {
+        console.log('🔑 Token from URL:', token);
+        console.log('📧 Email from URL:', email);
         if (!token) {
             setError('Invalid or missing reset token. Please request a new link.');
         }
@@ -27,15 +29,32 @@ function ResetPasswordPage() {
 
     const handleVerifyOtp = async () => {
         setError('');
+        setSuccess('');
         setLoading(true);
 
+        console.log('📤 Sending OTP verification for:', email);
+        console.log('🔑 OTP entered:', otp);
+
         try {
-            const response = await api.post(`/api/auth/verify-otp?email=${email}&otp=${otp}`);
-            setResetToken(response.data.data);
-            setSuccess('OTP verified! Set your new password.');
-            setStep(2);
+            const response = await api.post(`/api/auth/verify-otp?email=${encodeURIComponent(email)}&otp=${otp}`);
+            console.log('✅ OTP verification response:', response);
+
+            // Check if response is successful
+            if (response.status === 200 && response.data?.data) {
+                const receivedToken = response.data.data;
+                setResetToken(receivedToken);
+                setSuccess('OTP verified! Set your new password.');
+                setStep(2);
+                console.log('🔄 Step changed to 2, resetToken:', receivedToken);
+            } else {
+                // Unexpected response structure
+                setError('Unexpected response from server. Please try again.');
+                console.warn('⚠️ Unexpected response structure:', response);
+            }
         } catch (err) {
-            setError(err.response?.data?.message || 'Invalid OTP. Please try again.');
+            console.error('❌ OTP verification error:', err);
+            const errorMessage = err.response?.data?.message || err.message || 'Invalid OTP. Please try again.';
+            setError(errorMessage);
         } finally {
             setLoading(false);
         }
@@ -55,10 +74,12 @@ function ResetPasswordPage() {
         setLoading(true);
 
         try {
+            console.log('📤 Resetting password with token:', resetToken);
             await api.post(`/api/auth/reset-password?token=${resetToken}&newPassword=${newPassword}`);
             setSuccess('Password reset successfully! Redirecting to login...');
             setTimeout(() => navigate('/login'), 2000);
         } catch (err) {
+            console.error('❌ Password reset error:', err);
             setError(err.response?.data?.message || 'Failed to reset password.');
         } finally {
             setLoading(false);
@@ -114,7 +135,7 @@ function ResetPasswordPage() {
                                             disabled={loading}
                                         />
                                         <Form.Text className="text-muted">
-                                            Check your phone for the OTP.
+                                            Check your phone for the OTP (check the backend console).
                                         </Form.Text>
                                     </Form.Group>
                                     <Button
