@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 function LoginPage() {
     const navigate = useNavigate();
-    const [formData, setFormData] = useState({
-        email: '',
-        password: ''
-    });
+    const [formData, setFormData] = useState({ email: '', password: '' });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        setFormData({ email: '', password: '' });
+    }, []);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -23,16 +24,16 @@ function LoginPage() {
 
         try {
             const response = await api.post('/api/auth/login', formData);
-            const { token, name, roles } = response.data.data;
+            const { token, refreshToken, name, roles } = response.data.data;
 
-            // Save token and user info to localStorage
+            // Store tokens and user info
             localStorage.setItem('authToken', token);
+            localStorage.setItem('refreshToken', refreshToken);  // ✅ Store refresh token
             localStorage.setItem('userName', name);
             localStorage.setItem('userRoles', JSON.stringify(roles));
 
-            // Redirect to home page
             navigate('/');
-            window.location.reload(); // Refresh to update navbar
+            window.location.reload();
         } catch (err) {
             setError(err.response?.data?.message || 'Login failed. Please try again.');
         } finally {
@@ -47,9 +48,7 @@ function LoginPage() {
                     <Card className="shadow-sm border-0">
                         <Card.Body className="p-5">
                             <h2 className="text-center fw-bold mb-4">Sign In</h2>
-
                             {error && <Alert variant="danger">{error}</Alert>}
-
                             <Form onSubmit={handleSubmit}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Email Address</Form.Label>
@@ -59,10 +58,10 @@ function LoginPage() {
                                         value={formData.email}
                                         onChange={handleChange}
                                         placeholder="Enter your email"
+                                        autoComplete="off"
                                         required
                                     />
                                 </Form.Group>
-
                                 <Form.Group className="mb-3">
                                     <Form.Label>Password</Form.Label>
                                     <Form.Control
@@ -71,10 +70,10 @@ function LoginPage() {
                                         value={formData.password}
                                         onChange={handleChange}
                                         placeholder="Enter your password"
+                                        autoComplete="new-password"
                                         required
                                     />
                                 </Form.Group>
-
                                 <Button
                                     variant="primary"
                                     type="submit"
@@ -84,7 +83,6 @@ function LoginPage() {
                                     {loading ? 'Signing in...' : 'Sign In'}
                                 </Button>
                             </Form>
-
                             <div className="text-center mt-3">
                                 <p className="text-muted">
                                     Don't have an account?{' '}

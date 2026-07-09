@@ -13,9 +13,13 @@ function AppNavbar() {
     const isAdmin = userRoles.includes('ADMIN');
 
     const handleLogout = () => {
+        // Remove all auth-related items from localStorage
         localStorage.removeItem('authToken');
+        localStorage.removeItem('refreshToken');
         localStorage.removeItem('userName');
         localStorage.removeItem('userRoles');
+        // You can also clear the cart if you want to reset it
+        // localStorage.removeItem('cartItems');
         navigate('/');
         window.location.reload();
     };
