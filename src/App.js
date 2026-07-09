@@ -26,6 +26,7 @@ import NotFoundPage from './pages/NotFoundPage';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminCategories from './pages/AdminCategories';
 import AdminMenu from './pages/AdminMenu';
+import CheckoutPage from "./pages/CheckoutPage";
 
 function App() {
     return (
@@ -43,6 +44,7 @@ function App() {
                             <Route path="/profile" element={<ProfilePage />} />
                             <Route path="/about" element={<AboutPage />} />
                             <Route path="/contact" element={<ContactPage />} />
+                            <Route path="/checkout" element={<CheckoutPage />} />
 
                             {/* Admin Routes */}
                             <Route path="/admin" element={<AdminDashboard />} />
