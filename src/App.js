@@ -34,6 +34,7 @@ import AdminCategories from './pages/AdminCategories';
 import AdminMenu from './pages/AdminMenu';
 import AdminUsers from './pages/AdminUsers';
 import AdminOrders from './pages/AdminOrders';
+import {FaHeart} from "react-icons/fa";
 
 function App() {
     return (
