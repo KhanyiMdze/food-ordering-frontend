@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminUsers from './pages/AdminUsers';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Container } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
