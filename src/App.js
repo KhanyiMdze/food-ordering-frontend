@@ -67,11 +67,11 @@ function App() {
                                 <Route path="*" element={<NotFoundPage />} />
                             </Routes>
                         </main>
-                        <footer className="bg-dark text-white py-4 mt-5">
+                        <footer className="py-4 mt-5" style={{ backgroundColor: 'var(--footer-bg)', color: 'var(--footer-text)' }}>
                             <Container className="text-center">
                                 <p className="mb-0">© 2026 FoodOrder. All rights reserved.</p>
-                                <p className="text-muted small mb-0">
-                                    Made with ❤️ for food lovers
+                                <p className="text-muted small mb-0" style={{ opacity: 0.7 }}>
+                                    Made with <FaHeart className="text-danger" size={14} /> for food lovers
                                 </p>
                             </Container>
                         </footer>
