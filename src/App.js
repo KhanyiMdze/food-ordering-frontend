@@ -19,6 +19,7 @@ import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import NotFoundPage from './pages/NotFoundPage';  // ✅ NEW
 
 // Admin Pages
 import AdminDashboard from './pages/AdminDashboard';
@@ -46,6 +47,9 @@ function App() {
                             <Route path="/admin" element={<AdminDashboard />} />
                             <Route path="/admin/categories" element={<AdminCategories />} />
                             <Route path="/admin/menu" element={<AdminMenu />} />
+
+                            {/* 404 - Catch all */}
+                            <Route path="*" element={<NotFoundPage />} />
                         </Routes>
                     </main>
                     <footer className="bg-dark text-white py-4 mt-5">
