@@ -1,8 +1,10 @@
 import axios from 'axios';
 
-// Create an axios instance with the base URL
+//  Use environment variable or fallback to localhost
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8085';
+
 const api = axios.create({
-    baseURL: 'http://localhost:8085',
+    baseURL: API_URL,
     headers: {
         'Content-Type': 'application/json'
     }
@@ -26,32 +28,28 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config;
 
-        // If error is 401 and we haven't already retried
         if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true;
 
             try {
                 const refreshToken = localStorage.getItem('refreshToken');
                 if (!refreshToken) {
-                    // No refresh token available – force logout
                     logoutUser();
                     return Promise.reject(error);
                 }
 
-                // Call the refresh endpoint using a fresh axios instance (to avoid interceptor loop)
+                //  Use the same API_URL variable
                 const refreshResponse = await axios.post(
-                    'http://localhost:8085/api/auth/refresh',
+                    `${API_URL}/api/auth/refresh`,
                     { refreshToken }
                 );
 
                 const newToken = refreshResponse.data.data.token;
                 localStorage.setItem('authToken', newToken);
 
-                // Update the authorization header and retry the original request
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
                 return api(originalRequest);
             } catch (refreshError) {
-                // Refresh token expired or invalid – logout
                 logoutUser();
                 return Promise.reject(refreshError);
             }
@@ -61,13 +59,11 @@ api.interceptors.response.use(
     }
 );
 
-// Helper function to log out the user
 function logoutUser() {
     localStorage.removeItem('authToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('userName');
     localStorage.removeItem('userRoles');
-    // Redirect to login page
     if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
         window.location.href = '/login';
     }
