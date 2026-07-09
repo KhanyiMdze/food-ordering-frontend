@@ -2,18 +2,19 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Navbar, Nav, Container, Button, Badge, Offcanvas } from 'react-bootstrap';
 import { useCart } from '../../context/CartContext';
+import { useTheme } from '../../context/ThemeContext';
 import {
-    FiHome, FiMenu, FiShoppingCart, FiUser, FiLogOut,
-    FiSettings, FiSun, FiMoon, FiGlobe, FiHelpCircle,
-    FiPackage, FiGrid
+    FiHome, FiGrid, FiShoppingCart, FiUser, FiLogOut,
+    FiSun, FiMoon, FiGlobe, FiHelpCircle,
+    FiPackage, FiClipboard, FiSettings
 } from 'react-icons/fi';
 import { GiHamburger } from 'react-icons/gi';
 
 function AppNavbar() {
     const navigate = useNavigate();
     const { getTotalItems } = useCart();
+    const { theme, toggleTheme } = useTheme();
     const [showDrawer, setShowDrawer] = useState(false);
-    const [isDarkMode, setIsDarkMode] = useState(false);
 
     const isLoggedIn = localStorage.getItem('authToken') !== null;
     const userName = localStorage.getItem('userName') || '';
@@ -29,26 +30,17 @@ function AppNavbar() {
         window.location.reload();
     };
 
-    const toggleDarkMode = () => {
-        setIsDarkMode(!isDarkMode);
-        document.body.style.backgroundColor = isDarkMode ? '#fff' : '#1a1a2e';
-        document.body.style.color = isDarkMode ? '#000' : '#fff';
-    };
-
     return (
         <>
-            <Navbar bg="white" expand="lg" className="shadow-sm py-3" sticky="top">
+            <Navbar bg={theme === 'dark' ? 'dark' : 'white'} variant={theme === 'dark' ? 'dark' : 'light'} className="shadow-sm py-3" sticky="top">
                 <Container>
-                    {/* Brand with icon */}
-                    <Navbar.Brand as={Link} to="/" className="fw-bold fs-3 text-primary d-flex align-items-center gap-2">
-                        <GiHamburger size={32} className="text-primary" />
-                        FoodOrder
+                    <Navbar.Brand as={Link} to="/" className="fw-bold fs-3 d-flex align-items-center gap-2" style={{ color: theme === 'dark' ? '#ff8c00' : '#ff6b00' }}>
+                        <GiHamburger size={32} /> FoodOrder
                     </Navbar.Brand>
 
                     <Navbar.Toggle aria-controls="basic-navbar-nav" />
                     <Navbar.Collapse id="basic-navbar-nav">
                         <Nav className="ms-auto align-items-lg-center gap-3">
-                            {/* Main Nav Links */}
                             <Nav.Link as={Link} to="/" className="fw-medium d-flex align-items-center gap-1">
                                 <FiHome size={18} /> Home
                             </Nav.Link>
@@ -59,7 +51,6 @@ function AppNavbar() {
                                 About
                             </Nav.Link>
 
-                            {/* Cart */}
                             <Nav.Link as={Link} to="/cart" className="fw-medium position-relative d-flex align-items-center gap-1">
                                 <FiShoppingCart size={18} /> Cart
                                 {getTotalItems() > 0 && (
@@ -69,7 +60,6 @@ function AppNavbar() {
                                 )}
                             </Nav.Link>
 
-                            {/* Logged-in Actions */}
                             {isLoggedIn ? (
                                 <>
                                     <Button
@@ -108,11 +98,11 @@ function AppNavbar() {
                 </Container>
             </Navbar>
 
-            {/* Offcanvas Drawer (unchanged) */}
+            {/* Offcanvas Drawer */}
             <Offcanvas show={showDrawer} onHide={() => setShowDrawer(false)} placement="end">
                 <Offcanvas.Header closeButton>
                     <Offcanvas.Title>
-                        <span className="fw-bold">👤 {userName}</span>
+                        <span className="fw-bold"><FiUser className="me-2" /> {userName}</span>
                         {isAdmin && (
                             <Badge bg="danger" className="ms-2">ADMIN</Badge>
                         )}
@@ -146,7 +136,7 @@ function AppNavbar() {
                                 className="d-flex align-items-center gap-3 py-2"
                                 onClick={() => setShowDrawer(false)}
                             >
-                                <FiGrid size={20} /> Admin Panel
+                                <FiClipboard size={20} /> Admin Panel
                             </Button>
                         )}
                         <hr />
@@ -154,20 +144,26 @@ function AppNavbar() {
                         <Button
                             variant="outline-secondary"
                             className="d-flex align-items-center gap-3 py-2"
-                            onClick={toggleDarkMode}
+                            onClick={() => { toggleTheme(); setShowDrawer(false); }}
                         >
-                            {isDarkMode ? <FiSun size={20} /> : <FiMoon size={20} />}
-                            {isDarkMode ? 'Light Mode' : 'Dark Mode'}
+                            {theme === 'dark' ? <FiSun size={20} /> : <FiMoon size={20} />}
+                            {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
                         </Button>
                         <Button
+                            as={Link}
+                            to="/language"
                             variant="outline-secondary"
                             className="d-flex align-items-center gap-3 py-2"
+                            onClick={() => setShowDrawer(false)}
                         >
                             <FiGlobe size={20} /> Language
                         </Button>
                         <Button
+                            as={Link}
+                            to="/support"
                             variant="outline-secondary"
                             className="d-flex align-items-center gap-3 py-2"
+                            onClick={() => setShowDrawer(false)}
                         >
                             <FiHelpCircle size={20} /> Help & Support
                         </Button>
