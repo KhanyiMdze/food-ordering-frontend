@@ -61,6 +61,10 @@ function App() {
                                 <Route path="/support" element={<SupportPage />} />
                                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                                <Route path="/payment/success" element={<PaymentSuccess />} />
+                                <Route path="/payment/cancel" element={<PaymentCancel />} />
+                                <Route path="/payment/success" element={<PaymentSuccess />} />
+                                <Route path="/payment/cancel" element={<PaymentCancel />} />
 
                                 {/* Admin Routes */}
                                 <Route path="/admin" element={<AdminDashboard />} />
