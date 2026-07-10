@@ -44,8 +44,11 @@ function CheckoutPage() {
         setLoading(true);
 
         try {
-            // Prepare the order payload
-            const orderPayload = {
+            // 1. Get current user email from localStorage
+            const userEmail = localStorage.getItem('userEmail') || formData.email;
+
+            // 2. Create the order first
+            const orderResponse = await api.post('/api/orders', {
                 deliveryAddress: formData.address,
                 paymentMethod: 'Card',
                 items: cartItems.map(item => ({
@@ -53,27 +56,25 @@ function CheckoutPage() {
                     quantity: item.quantity,
                     price: item.price
                 }))
-            };
+            });
 
-            // Call the backend API to place the order
-            const response = await api.post('/api/orders', orderPayload);
+            const order = orderResponse.data.data;
+            const total = getTotalPrice() + (getTotalPrice() > 50 ? 0 : 15);
 
-            // Check if the order was successful
-            if (response.data?.statusCode === 200) {
-                setSuccess(true);
-                clearCart();  // Clear the cart after successful order
+            // 3. Initiate payment with PayFast
+            const paymentResponse = await api.post('/api/payment/initiate', {
+                orderId: order.id,
+                amount: total,
+                itemName: `FoodOrder #${order.id}`,
+                email: userEmail || formData.email
+            });
 
-                // Navigate to orders page after 3 seconds
-                setTimeout(() => {
-                    navigate('/orders');
-                }, 3000);
-            } else {
-                setError(response.data?.message || 'Failed to place order. Please try again.');
-            }
+            // 4. Redirect to PayFast
+            window.location.href = paymentResponse.data.redirectUrl;
+
         } catch (err) {
-            console.error('Order error:', err);
-            const message = err.response?.data?.message || err.message || 'An error occurred. Please try again.';
-            setError(message);
+            console.error('Payment error:', err);
+            setError(err.response?.data?.message || 'Payment initiation failed. Please try again.');
         } finally {
             setLoading(false);
         }

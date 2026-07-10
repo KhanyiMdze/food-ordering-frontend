@@ -37,6 +37,8 @@ import AdminOrders from './pages/AdminOrders';
 import {FaHeart} from "react-icons/fa";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import PaymentCancel from "./pages/PaymentCancel";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 function App() {
     return (
@@ -63,8 +65,7 @@ function App() {
                                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                                 <Route path="/payment/success" element={<PaymentSuccess />} />
                                 <Route path="/payment/cancel" element={<PaymentCancel />} />
-                                <Route path="/payment/success" element={<PaymentSuccess />} />
-                                <Route path="/payment/cancel" element={<PaymentCancel />} />
+
 
                                 {/* Admin Routes */}
                                 <Route path="/admin" element={<AdminDashboard />} />
